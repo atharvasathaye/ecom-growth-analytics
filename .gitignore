@@ -1,0 +1,41 @@
+# Python
+.venv/
+__pycache__/
+tests/__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Credentials — NEVER commit these
+*.json
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data files
+data/olist/*.csv
+data/*.csv
+data/*.parquet
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

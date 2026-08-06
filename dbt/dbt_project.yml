@@ -1,0 +1,35 @@
+name: 'ecom_analytics'
+version: '1.0.0'
+config-version: 2
+
+profile: 'ecom_analytics'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  project_id: 'ecom-analytics-504715'
+  ga4_dataset: 'bigquery-public-data.ga4_obfuscated_sample_ecommerce'
+  start_date: '20210101'
+  end_date: '20211231'
+
+models:
+  ecom_analytics:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts

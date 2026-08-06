@@ -1,0 +1,24 @@
+ecom_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: service-account
+      project: ecom-analytics-504715
+      dataset: dbt_dev
+      threads: 4
+      timeout_seconds: 300
+      location: US
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+      priority: interactive
+
+    prod:
+      type: bigquery
+      method: service-account
+      project: ecom-analytics-504715
+      dataset: dbt_prod
+      threads: 8
+      timeout_seconds: 600
+      location: US
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+      priority: batch

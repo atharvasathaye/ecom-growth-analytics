@@ -1,0 +1,95 @@
+version: 2
+
+models:
+  - name: fct_events
+    description: "Atomic event-grain fact table with surrogate key. One row per GA4 event."
+    columns:
+      - name: event_sk
+        tests:
+          - not_null
+          - unique
+      - name: user_pseudo_id
+        tests:
+          - not_null
+      - name: session_id
+        tests:
+          - not_null
+      - name: event_name
+        tests:
+          - not_null
+
+  - name: fct_sessions
+    description: "Session-grain fact with full funnel status and revenue. One row per session."
+    columns:
+      - name: session_sk
+        tests:
+          - not_null
+          - unique
+      - name: user_pseudo_id
+        tests:
+          - not_null
+      - name: session_id
+        tests:
+          - not_null
+          - unique
+      - name: funnel_depth
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1, 2, 3, 4]
+      - name: user_pseudo_id
+        tests:
+          - relationships:
+              to: ref('dim_users')
+              field: user_pseudo_id
+
+  - name: fct_orders
+    description: "Purchase-event grain. One row per completed, non-zero-value transaction."
+    columns:
+      - name: order_sk
+        tests:
+          - not_null
+          - unique
+      - name: transaction_id
+        tests:
+          - not_null
+      - name: order_value
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+
+  - name: dim_users
+    description: "User dimension. One row per user_pseudo_id with lifetime metrics and cohort."
+    columns:
+      - name: user_sk
+        tests:
+          - not_null
+          - unique
+      - name: user_pseudo_id
+        tests:
+          - not_null
+          - unique
+      - name: purchase_tier
+        tests:
+          - accepted_values:
+              values: ['non_purchaser', 'one_time', 'repeat', 'loyal']
+
+  - name: dim_products
+    description: "Product dimension built from item arrays in view_item and purchase events."
+    columns:
+      - name: product_sk
+        tests:
+          - not_null
+          - unique
+      - name: item_id
+        tests:
+          - not_null
+
+  - name: dim_date
+    description: "Date spine from 2021-01-01 to 2021-12-31. Used for gap-filling joins."
+    columns:
+      - name: date_key
+        tests:
+          - not_null
+          - unique

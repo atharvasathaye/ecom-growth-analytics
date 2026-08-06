@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: int_funnel_steps
+    description: "Session-grain funnel flags. One row per session with boolean indicators for each funnel step."
+    columns:
+      - name: session_id
+        tests:
+          - not_null
+          - unique
+      - name: funnel_depth
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1, 2, 3, 4]
+
+  - name: int_user_sessions
+    description: "User-grain summary: session counts, purchase history, cohort assignment."
+    columns:
+      - name: user_pseudo_id
+        tests:
+          - not_null
+          - unique
+      - name: purchase_tier
+        tests:
+          - accepted_values:
+              values: ['non_purchaser', 'one_time', 'repeat', 'loyal']
