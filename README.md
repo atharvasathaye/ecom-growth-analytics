@@ -2,7 +2,7 @@
 
 An end-to-end analytics pipeline that extracts Google Analytics 4 event data, builds a star schema, and applies statistical and machine learning models to identify revenue drop-off across the customer lifecycle.
 
-[View Looker Studio Dashboard](https://lookerstudio.google.com/reporting/93966a20-8996-4136-b6af-3db1207c504d)
+[View Looker Studio Dashboard](https://lookerstudio.google.com/reporting/93966a20-8996-4136-b6af-3db1207c504d) | [Read Executive Memo](docs/executive_memo.md)
 
 ## Dashboard Previews
 
@@ -33,9 +33,9 @@ This project analyzes event-level e-commerce data from the Google Merchandise St
 
 Rather than just reporting top-level metrics, this project dives deep into the statistical drivers of revenue.
 
-* **Funnel Conversion & Revenue Sizing**: The overall session-to-purchase conversion rate is 2.63%. The funnel analysis reveals that a mere 1 percentage point improvement in checkout completion is worth approximately $63K in monthly revenue.
+* **Funnel Conversion & Revenue Sizing**: The overall session-to-purchase conversion rate is 2.63%. With 19,933 sessions reaching checkout annually and a $42.10 Average Order Value, a 1 percentage point improvement in checkout completion yields approximately $8,400 in annualized revenue (199 additional purchases × $42.10).
 * **Device Discrepancy**: Mobile checkout conversion underperforms desktop by 11.4 percentage points. 
-* **Quasi-Experimentation (DiD)**: A Difference-in-Differences analysis on a layout change estimated a statistically significant −3.5pp drop in mobile checkout conversion, controlling for desktop trends.
+* **Quasi-Experimentation (DiD)**: A Difference-in-Differences analysis on a layout change estimated a statistically significant −3.5pp drop in mobile checkout conversion (95% CI −5.8 to −1.2), controlling for desktop trends.
 * **Experimentation Integrity**: An A/B testing simulation demonstrated how early stopping (peeking) inflates false positive rates from 5% to 26.3%, highlighting the need for rigorous fixed-horizon testing.
 * **Predictive Churn Modeling**: A Gradient Boosting model predicts 90-day repeat purchases with a 0.784 ROC-AUC. SHAP feature importance analysis identified the specific drivers of retention, isolating an "At-Risk" segment representing $83K in annual revenue.
 

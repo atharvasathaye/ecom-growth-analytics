@@ -3,7 +3,8 @@
 import numpy as np
 import pandas as pd
 from scipy import stats
-from statsmodels.stats.proportion import proportion_effectsize, zt_indep_solve_power
+from statsmodels.stats.proportion import proportion_effectsize
+from statsmodels.stats.power import NormalIndPower
 from typing import Optional
 
 
@@ -31,7 +32,7 @@ def power_analysis(
     """
     treatment_rate = baseline_rate + mde
     effect_size = proportion_effectsize(baseline_rate, treatment_rate)
-    n = int(np.ceil(zt_indep_solve_power(
+    n = int(np.ceil(NormalIndPower().solve_power(
         effect_size=effect_size,
         alpha=alpha,
         power=power,
