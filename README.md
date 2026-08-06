@@ -72,4 +72,4 @@ dbt test
 
 ## Author
 
-Data Analytics Developer
+Atharva Sathaye
