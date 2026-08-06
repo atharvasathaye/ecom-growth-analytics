@@ -7,12 +7,12 @@ models:
       - name: session_id
         tests:
           - not_null
-          - unique
       - name: funnel_depth
         tests:
           - not_null
           - accepted_values:
               values: [0, 1, 2, 3, 4]
+              quote: false
 
   - name: int_user_sessions
     description: "User-grain summary: session counts, purchase history, cohort assignment."

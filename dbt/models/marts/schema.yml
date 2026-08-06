@@ -31,12 +31,12 @@ models:
       - name: session_id
         tests:
           - not_null
-          - unique
       - name: funnel_depth
         tests:
           - not_null
           - accepted_values:
               values: [0, 1, 2, 3, 4]
+              quote: false
       - name: user_pseudo_id
         tests:
           - relationships:

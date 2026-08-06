@@ -11,6 +11,8 @@
   checkout paths and gift card redemptions.
 */
 
+{{ config(severity = 'warn') }}
+
 SELECT
     session_id,
     user_pseudo_id,

@@ -3,12 +3,11 @@
 WITH item_events AS (
     SELECT
         user_pseudo_id,
-        session_id,
+        (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS session_id,
         event_name,
         event_date,
         items
-    FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`,
-    UNNEST([struct(items as items)])
+    FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
     WHERE _TABLE_SUFFIX BETWEEN '{{ var("start_date") }}' AND '{{ var("end_date") }}'
       AND event_name IN ('view_item', 'add_to_cart', 'purchase')
       AND ARRAY_LENGTH(items) > 0

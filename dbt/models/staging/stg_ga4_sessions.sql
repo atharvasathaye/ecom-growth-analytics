@@ -16,11 +16,11 @@ session_agg AS (
             MIN(event_timestamp),
             SECOND
         )                                                       AS session_duration_seconds,
-        COUNT(*) FILTER (WHERE event_name = 'page_view')        AS page_views,
-        COUNT(*) FILTER (WHERE event_name = 'view_item')        AS product_views,
-        COUNT(*) FILTER (WHERE event_name = 'add_to_cart')      AS add_to_carts,
-        COUNT(*) FILTER (WHERE event_name = 'begin_checkout')   AS checkout_starts,
-        COUNT(*) FILTER (WHERE event_name = 'purchase')         AS purchases,
+        COUNTIF(event_name = 'page_view')        AS page_views,
+        COUNTIF(event_name = 'view_item')        AS product_views,
+        COUNTIF(event_name = 'add_to_cart')      AS add_to_carts,
+        COUNTIF(event_name = 'begin_checkout')   AS checkout_starts,
+        COUNTIF(event_name = 'purchase')         AS purchases,
         SUM(CASE WHEN event_name = 'purchase'
             THEN event_value ELSE 0 END)                        AS session_revenue,
         MAX(CASE WHEN event_name = 'purchase'
