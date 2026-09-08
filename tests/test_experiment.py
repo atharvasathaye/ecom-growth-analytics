@@ -25,7 +25,7 @@ def test_power_analysis_daily_traffic():
     assert res['runtime_days'] > 0
 
 def test_generate_experiment_data():
-    df = generate_experiment_data(sample_size=1000, baseline_conv=0.10, true_lift=0.05)
+    df = generate_experiment_data(n_per_arm=1000, baseline_rate=0.10, true_lift=0.05)
     assert len(df) == 2000
     assert 'user_id' in df.columns
     assert 'group' in df.columns
@@ -35,7 +35,7 @@ def test_generate_experiment_data():
 
 def test_generate_experiment_data_zero_lift():
     np.random.seed(42)
-    df = generate_experiment_data(sample_size=10000, baseline_conv=0.10, true_lift=0.0)
+    df = generate_experiment_data(n_per_arm=10000, baseline_rate=0.10, true_lift=0.0)
     control_conv = df[df['group'] == 'control']['converted'].mean()
     treatment_conv = df[df['group'] == 'treatment']['converted'].mean()
     # Should be approx equal

@@ -45,7 +45,7 @@ def test_continuous_test_normal_data():
     control = np.random.normal(10, 2, 100)
     treatment = np.random.normal(12, 2, 100)
     res = continuous_test(control, treatment)
-    assert res['test_used'] == "T-Test (Welch's)"
+    assert res['test_used'] == "Welch's t-test"
     assert res['significant'] == True
     assert res['absolute_difference'] > 0
 
