@@ -103,7 +103,7 @@ def continuous_test(
 
     if use_parametric:
         stat, p = ttest_ind(g1, g2)
-        test_name = "T-Test (Welch's)"
+        test_name = "Welch's t-test"
     else:
         stat, p = mannwhitneyu(g1, g2, alternative="two-sided")
         test_name = "Mann-Whitney U"
