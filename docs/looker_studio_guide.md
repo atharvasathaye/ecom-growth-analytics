@@ -1,4 +1,4 @@
-# Looker Studio Dashboard — Build Guide
+# Looker Studio Dashboard: Build Guide
 
 This guide walks through building the 5-page executive dashboard connected live to the BigQuery mart tables.
 
@@ -6,7 +6,7 @@ This guide walks through building the 5-page executive dashboard connected live 
 
 ---
 
-## Step 1 — Create a New Report
+## Step 1: Create a New Report
 
 1. Go to [lookerstudio.google.com](https://lookerstudio.google.com)
 2. Sign in with the same Google account as your GCP project
@@ -15,7 +15,7 @@ This guide walks through building the 5-page executive dashboard connected live 
 
 ---
 
-## Step 2 — Connect to BigQuery
+## Step 2: Connect to BigQuery
 
 1. In the data source dialog, click **"BigQuery"** (under Google Connectors)
 2. Click **"Authorize"** if prompted
@@ -25,15 +25,15 @@ This guide walks through building the 5-page executive dashboard connected live 
 6. Click **"Add"** → **"Add to Report"**
 
 Repeat to add additional data sources (you'll need one per mart table):
-- `fct_sessions` — funnel and conversion charts
-- `fct_orders` — revenue trend and AOV
-- `dim_users` — cohort and segment charts
+- `fct_sessions`: funnel and conversion charts
+- `fct_orders`: revenue trend and AOV
+- `dim_users`: cohort and segment charts
 
 To add more sources: **Resource** → **"Manage added data sources"** → **"Add a data source"**
 
 ---
 
-## Step 3 — Set Up the Report Filter Bar
+## Step 3: Set Up the Report Filter Bar
 
 This filter bar will control all 5 pages.
 
@@ -51,7 +51,7 @@ This filter bar will control all 5 pages.
 
 ---
 
-## Step 4 — Page 1: Executive KPI Header
+## Step 4: Page 1: Executive KPI Header
 
 **Layout:** 5 scorecards in a horizontal row, then a revenue trend line below.
 
@@ -77,7 +77,7 @@ For each scorecard: **Add a chart** → **"Scorecard"**
 
 ---
 
-## Step 5 — Page 2: Funnel Analysis
+## Step 5: Page 2: Funnel Analysis
 
 1. Add a new page: click **"+"** next to page tab → Rename "Funnel"
 
@@ -102,12 +102,12 @@ For each scorecard: **Add a chart** → **"Scorecard"**
 1. **Add a chart** → **"Bar chart"**
 2. Dimension: `device_category`
 3. Breakdown dimension: none
-4. Metric 1: SUM(step_purchase) / SUM(step_session) — name this "Conversion Rate"
+4. Metric 1: SUM(step_purchase) / SUM(step_session); name this "Conversion Rate"
 5. Style: Show data labels, format as percentage
 
 ---
 
-## Step 6 — Page 3: Cohort Retention Heatmap
+## Step 6: Page 3: Cohort Retention Heatmap
 
 1. Add page → Rename "Retention"
 
@@ -116,7 +116,7 @@ Looker Studio doesn't have a native heatmap, so use a **Pivot Table with heatmap
 1. **Add a chart** → **"Pivot table with heatmap"**
 2. Data source: `fct_orders`
 3. Row dimension: `order_month` (derived from order_date, set to Month)
-4. Column dimension: Create a calculated field for months since first order (requires a self-join — use the `dim_users.first_purchase_cohort` field)
+4. Column dimension: Create a calculated field for months since first order (requires a self-join; use the `dim_users.first_purchase_cohort` field)
 5. Metric: `Record count (distinct users)`
 6. Style: Enable "Heatmap" → Color scale: white (low) to indigo `#4F46E5` (high)
 
@@ -124,7 +124,7 @@ Looker Studio doesn't have a native heatmap, so use a **Pivot Table with heatmap
 
 ---
 
-## Step 7 — Page 4: RFM Segment Breakdown
+## Step 7: Page 4: RFM Segment Breakdown
 
 1. Add page → Rename "Segments"
 
@@ -143,7 +143,7 @@ Looker Studio doesn't have a native heatmap, so use a **Pivot Table with heatmap
 
 ---
 
-## Step 8 — Page 5: Anomaly Detection Timeline
+## Step 8: Page 5: Anomaly Detection Timeline
 
 1. Add page → Rename "Anomalies"
 2. Data source: `fct_sessions` aggregated to daily level
@@ -151,7 +151,7 @@ Looker Studio doesn't have a native heatmap, so use a **Pivot Table with heatmap
 ### Daily Conversion Rate Line
 1. **Add a chart** → **"Time series"**
 2. Dimension: `session_date`
-3. Metric: SUM(step_purchase) / SUM(step_session) — name it "Daily Conversion Rate"
+3. Metric: SUM(step_purchase) / SUM(step_session); name it "Daily Conversion Rate"
 4. Add a second metric: a calculated field for the 14-day rolling average:
    ```
    -- Note: Looker Studio rolling window functions are limited.
@@ -163,7 +163,7 @@ Looker Studio doesn't have a native heatmap, so use a **Pivot Table with heatmap
 
 ---
 
-## Step 9 — Final Polish
+## Step 9: Final Polish
 
 1. **Theme:** File → **Report settings** → pick the **"Dark"** theme or customize:
    - Background: `#0F0F1A`

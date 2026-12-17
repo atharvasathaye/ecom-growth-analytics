@@ -10,6 +10,9 @@ on:
     paths:
       - 'dbt/**'
 
+permissions:
+  contents: read
+
 jobs:
   dbt-test:
     name: dbt compile and test
