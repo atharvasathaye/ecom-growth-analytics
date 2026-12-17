@@ -17,13 +17,8 @@ def build_cohort_retention(orders: pd.DataFrame,
 
     df = df.merge(first_order, on='user_pseudo_id')
     df['months_since_first'] = (
-        df['order_month'].dt.start_time.dt.to_period('M').astype(int)
-        - df['cohort_month'].dt.start_time.dt.to_period('M').astype(int)
-    )
-    # Fix: use period subtraction
-    df['months_since_first'] = (
-        (df['order_month'].apply(lambda x: x.ordinal))
-        - (df['cohort_month'].apply(lambda x: x.ordinal))
+        df['order_month'].apply(lambda x: x.ordinal)
+        - df['cohort_month'].apply(lambda x: x.ordinal)
     )
 
     df = df[df['months_since_first'].between(0, max_months)]

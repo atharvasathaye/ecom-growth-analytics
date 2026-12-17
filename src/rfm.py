@@ -6,14 +6,17 @@ from datetime import date
 from typing import Optional
 
 
+# Evaluated in this order, first match wins. The narrower rules come before the
+# broader ones they sit inside: every Cant_Lose customer also meets At-Risk, and
+# every Lost customer also meets Hibernating, so listed later they could never match.
 SEGMENT_MAP = {
     'Champions':     lambda r, f, m: (r >= 4) & (f >= 4),
     'Loyal':         lambda r, f, m: (r >= 3) & (f >= 3),
-    'At-Risk':       lambda r, f, m: (r <= 2) & (f >= 3),
     'Cant_Lose':     lambda r, f, m: (r <= 2) & (f >= 4) & (m >= 4),
+    'At-Risk':       lambda r, f, m: (r <= 2) & (f >= 3),
+    'Lost':          lambda r, f, m: (r == 1) & (f == 1),
     'Hibernating':   lambda r, f, m: (r <= 2) & (f <= 2),
     'Promising':     lambda r, f, m: (r >= 4) & (f <= 2),
-    'Lost':          lambda r, f, m: (r == 1) & (f == 1),
 }
 
 
