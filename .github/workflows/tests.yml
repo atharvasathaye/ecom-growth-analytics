@@ -1,0 +1,37 @@
+name: Python tests
+
+# Unit tests for src/ on synthetic data. No cloud credentials needed.
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas numpy scipy statsmodels scikit-learn pytest
+      - run: python -m pytest -q tests
+
+  dbt-parse:
+    # Checks every model and test compiles into a valid project graph.
+    # Parsing needs no warehouse connection, so it runs without the GCP secret.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install dbt-bigquery==1.8.2
+      - name: Dummy profile (parse only, never connects)
+        run: |
+          mkdir -p ~/.dbt
+          printf 'ecom_analytics:\n  target: ci\n  outputs:\n    ci:\n      type: bigquery\n      method: oauth\n      project: parse-only\n      dataset: dbt_ci\n      threads: 1\n' > ~/.dbt/profiles.yml
+      - working-directory: dbt
+        run: dbt deps && dbt parse
