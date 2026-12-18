@@ -26,18 +26,30 @@ This project analyzes event-level e-commerce data from the Google Merchandise St
 
 * **BigQuery**: Hosts the raw GA4 obfuscated dataset natively as nested JSON arrays.
 * **dbt**: A 3-layer architecture (Staging, Intermediate, Marts) flattens nested event parameters, cleans data, calculates funnel steps, and outputs a star schema.
-* **Data Quality**: Validated via 37 automated dbt tests for uniqueness, null checks, and business logic assertions (e.g., catching an 847-session instrumentation gap where purchases occurred without an add_to_cart event).
+* **Data Quality**: 43 dbt tests: not-null, unique, accepted-values, a relationship check, an order-value check, and a singular test that flags purchase sessions with no add_to_cart event (set to warn). The full list is in [validation/results/dbt_test_inventory.md](validation/results/dbt_test_inventory.md).
 * **Looker Studio**: Connects to the marts tables to serve an interactive dashboard.
 
-## Key Technical Findings
+## Data Window
 
-Rather than just reporting top-level metrics, this project dives deep into the statistical drivers of revenue.
+Google's public GA4 sample covers November 1, 2020 to January 31, 2021. `dbt_project.yml` selects 2021, so the models cover January 2021.
 
-* **Funnel Conversion & Revenue Sizing**: The overall session-to-purchase conversion rate is 2.63%. With 19,933 sessions reaching checkout annually and a $42.10 Average Order Value, a 1 percentage point improvement in checkout completion yields approximately $8,400 in annualized revenue (199 additional purchases × $42.10).
-* **Device Discrepancy**: Mobile checkout conversion underperforms desktop by 11.4 percentage points. 
-* **Quasi-Experimentation (DiD)**: A Difference-in-Differences analysis on a layout change estimated a statistically significant −3.5pp drop in mobile checkout conversion (95% CI −5.8 to −1.2), controlling for desktop trends.
-* **Experimentation Integrity**: An A/B testing simulation demonstrated how early stopping (peeking) inflates false positive rates from 5% to 26.3%, highlighting the need for rigorous fixed-horizon testing.
-* **Predictive Churn Modeling**: A Gradient Boosting model predicts 90-day repeat purchases with a 0.784 ROC-AUC. SHAP feature importance analysis identified the specific drivers of retention, isolating an "At-Risk" segment representing $83K in annual revenue.
+## Validated Results
+
+Rerun on December 18, 2026 with `python validation/run_local_checks.py`. These need no warehouse login, and the output is saved in [validation/results](validation/results).
+
+* **dbt tests**: 43 defined (26 not-null, 8 unique, 6 accepted-values, 1 relationship, 1 expression check, 1 singular), confirmed with `dbt parse`.
+* **Unit tests**: 24 pytest tests for `src/` pass on synthetic data.
+* **Experiment design**: Detecting a 3-point lift on a 29.8% mobile checkout completion baseline (alpha 0.05, power 0.80) takes 3,749 users per arm, or 35 days at 218 users per day.
+* **Peeking simulation**: In 2,000 simulated A/A tests, a fixed-horizon test kept false positives at 5.0%. Stopping at the first significant daily look over 35 days raised them to 30.5%.
+
+## Analysis Methods
+
+* **Funnel and device analysis**: session funnel from product view to purchase, checkout completion by device, and revenue sizing per funnel step.
+* **Retention**: monthly purchase cohorts and RFM segmentation.
+* **Repeat-purchase model**: gradient boosting with SHAP feature importance.
+* **Experimentation**: A/B test power analysis, a peeking simulation, and a difference-in-differences estimator.
+
+The data figures (conversion rate, average order value, device gap, purchase sessions without add_to_cart, model ROC-AUC, revenue at risk) come from the BigQuery run. `python validation/run_warehouse_checks.py` rebuilds the models, runs all 43 tests, and saves the figures to `validation/results/`. See [validation/VALIDATION.md](validation/VALIDATION.md) for what was and wasn't reproduced.
 
 ## Project Structure
 
@@ -51,6 +63,7 @@ ecom-growth-analytics/
 │   └── tests/              # Validates unique constraints
 ├── src/                    # Python scripts for statistical models
 ├── analysis/               # Jupyter notebooks for interactive analysis
+├── validation/             # Rerun scripts and saved results
 └── docs/                   # Documentation and case study
 ```
 
