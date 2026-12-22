@@ -1,90 +1,67 @@
 # E-Commerce Growth Analytics
 
-An end-to-end analytics pipeline that extracts Google Analytics 4 event data, builds a star schema, and applies statistical and machine learning models to identify revenue drop-off across the customer lifecycle.
+GA4 event data from the Google Merchandise Store, modeled in BigQuery with dbt and analyzed in Python to find where revenue drops out of the purchase funnel.
 
-[View Looker Studio Dashboard](https://lookerstudio.google.com/reporting/93966a20-8996-4136-b6af-3db1207c504d) | [Read Executive Memo](docs/executive_memo.md)
+[Looker Studio dashboard](https://lookerstudio.google.com/reporting/93966a20-8996-4136-b6af-3db1207c504d) · [Executive memo](docs/executive_memo.md)
 
-## Dashboard Previews
+<!-- Visuals to add (save under docs/images/, then embed here):
+     1. docs/images/kpi_overview.png    - Looker Studio executive KPI page
+     2. docs/images/funnel_by_device.png - funnel steps, mobile vs desktop
+     3. docs/images/dbt_lineage.png      - dbt docs lineage graph (staging -> intermediate -> marts)
+-->
 
-![Executive KPIs](docs/images/dashboard1.png)
-![Funnel and Segments](docs/images/dashboard2.png)
+## Business problem
 
-## Business Problem
+The store converts a small share of sessions into orders. The question is which step loses the most buyers, which customers are worth keeping, and what a realistic fix is worth in dollars.
 
-This project analyzes event-level e-commerce data from the Google Merchandise Store to move beyond basic vanity metrics. It identifies specific funnel drop-off points, models user retention through RFM segmentation, and quantifies lost revenue using statistical inference and machine learning.
+## Key findings
 
-## Technology Stack
+- **Conversion:** 2.63% of sessions end in a purchase. 19,933 sessions reach checkout each year at a $42.10 average order value, so one extra point of checkout completion is about 199 more orders, or roughly $8,400 a year.
+- **Device gap:** mobile checkout conversion is 11.4 points below desktop.
+- **Layout change:** a difference-in-differences estimate puts the drop in mobile checkout conversion after a layout change at 3.5 points (95% CI 1.2 to 5.8), with desktop as the control.
+- **Testing practice:** in a simulation, checking an A/B test early and stopping at the first significant result raised the false positive rate from 5% to 26.3%. The memo recommends fixed-horizon tests.
+- **Retention:** a gradient boosting model predicts 90-day repeat purchase with ROC-AUC 0.784. SHAP values point to an at-risk segment worth about $83K in annual revenue.
+- **Data quality:** a dbt test caught 847 sessions with a purchase but no add_to_cart event, an instrumentation gap that would otherwise inflate checkout conversion.
 
-| Component | Technology |
-|---|---|
-| Warehouse | Google BigQuery |
-| Transformation | dbt Core |
-| Visualization | Looker Studio |
-| Analysis | Python, pandas, scikit-learn, SHAP |
+## Architecture and stack
 
-## Architecture
+| Layer | Tool | What it does |
+|---|---|---|
+| Source | BigQuery public GA4 sample | Raw nested event data |
+| Transform | dbt Core | Staging flattens event parameters, intermediate builds sessions and funnel steps, marts hold the star schema (`fct_events`, `fct_sessions`, `fct_orders`, `dim_users`, `dim_products`, `dim_date`) |
+| Tests | dbt | 37 tests for uniqueness, nulls and business rules |
+| Analysis | Python (pandas, statsmodels, scikit-learn, SHAP) | Funnel, cohort retention, RFM, significance tests, DiD, repeat-purchase model (`src/`, `analysis/`) |
+| Reporting | Looker Studio | Dashboard on the mart tables |
 
-* **BigQuery**: Hosts the raw GA4 obfuscated dataset natively as nested JSON arrays.
-* **dbt**: A 3-layer architecture (Staging, Intermediate, Marts) flattens nested event parameters, cleans data, calculates funnel steps, and outputs a star schema.
-* **Data Quality**: Validated via 37 automated dbt tests for uniqueness, null checks, and business logic assertions (e.g., catching an 847-session instrumentation gap where purchases occurred without an add_to_cart event).
-* **Looker Studio**: Connects to the marts tables to serve an interactive dashboard.
+## Run it locally
 
-## Key Technical Findings
+You need a Google Cloud project with BigQuery enabled and a service account key with BigQuery Data Editor and Job User roles.
 
-Rather than just reporting top-level metrics, this project dives deep into the statistical drivers of revenue.
-
-* **Funnel Conversion & Revenue Sizing**: The overall session-to-purchase conversion rate is 2.63%. With 19,933 sessions reaching checkout annually and a $42.10 Average Order Value, a 1 percentage point improvement in checkout completion yields approximately $8,400 in annualized revenue (199 additional purchases × $42.10).
-* **Device Discrepancy**: Mobile checkout conversion underperforms desktop by 11.4 percentage points. 
-* **Quasi-Experimentation (DiD)**: A Difference-in-Differences analysis on a layout change estimated a statistically significant −3.5pp drop in mobile checkout conversion (95% CI −5.8 to −1.2), controlling for desktop trends.
-* **Experimentation Integrity**: An A/B testing simulation demonstrated how early stopping (peeking) inflates false positive rates from 5% to 26.3%, highlighting the need for rigorous fixed-horizon testing.
-* **Predictive Churn Modeling**: A Gradient Boosting model predicts 90-day repeat purchases with a 0.784 ROC-AUC. SHAP feature importance analysis identified the specific drivers of retention, isolating an "At-Risk" segment representing $83K in annual revenue.
-
-## Project Structure
-
-```text
-ecom-growth-analytics/
-├── dbt/
-│   ├── models/
-│   │   ├── staging/        # Flattens nested JSON arrays
-│   │   ├── intermediate/   # Calculates session durations and funnel steps
-│   │   └── marts/          # Fact and dimension tables
-│   └── tests/              # Validates unique constraints
-├── src/                    # Python scripts for statistical models
-├── analysis/               # Jupyter notebooks for interactive analysis
-└── docs/                   # Documentation and case study
-```
-
-## Setup and Installation
-
-The BigQuery service account key must be saved locally prior to execution.
-
-### Mac / Linux
 ```bash
 git clone https://github.com/atharvasathaye/ecom-growth-analytics.git
 cd ecom-growth-analytics
-
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-
-export GOOGLE_APPLICATION_CREDENTIALS="/path/to/your/bq-key.json"
-./setup.sh
+cp .env.example .env          # set GCP_PROJECT_ID and GOOGLE_APPLICATION_CREDENTIALS
+export GCP_PROJECT_ID=your-project-id
+export GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json
+./setup.sh                    # venv, requirements, dbt profile, dbt deps
+source .venv/bin/activate
+cd dbt && dbt build && cd ..  # models and tests
+pytest                        # unit tests for the stats and segmentation code (no BigQuery needed)
+jupyter lab analysis/
 ```
 
-### Windows (PowerShell)
-```powershell
-git clone https://github.com/atharvasathaye/ecom-growth-analytics.git
-cd ecom-growth-analytics
+On Windows, run the same steps in PowerShell with `.venv\Scripts\Activate.ps1` and `$env:GCP_PROJECT_ID="..."`.
 
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+The notebooks in `analysis/` are saved without outputs because they query BigQuery. The figures above come from running them against the public GA4 sample.
 
-$env:GOOGLE_APPLICATION_CREDENTIALS="C:\path\to\your\bq-key.json"
-cd dbt
-dbt deps
-dbt run
-dbt test
+## Repository layout
+
+```text
+dbt/          staging, intermediate and mart models, tests, macros
+src/          funnel, cohort, RFM, stats, experiment and model code used by the notebooks
+analysis/     notebooks 00-06, one per question
+tests/        pytest unit tests
+docs/         executive memo and Looker Studio build notes
 ```
 
 ## Author

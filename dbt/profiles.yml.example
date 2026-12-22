@@ -4,7 +4,7 @@ ecom_analytics:
     dev:
       type: bigquery
       method: service-account
-      project: ecom-analytics-504715
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
       dataset: dbt_dev
       threads: 4
       timeout_seconds: 300
@@ -15,7 +15,7 @@ ecom_analytics:
     prod:
       type: bigquery
       method: service-account
-      project: ecom-analytics-504715
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
       dataset: dbt_prod
       threads: 8
       timeout_seconds: 600
