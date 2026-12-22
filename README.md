@@ -40,17 +40,16 @@ You need a Google Cloud project with BigQuery enabled and a service account key 
 ```bash
 git clone https://github.com/atharvasathaye/ecom-growth-analytics.git
 cd ecom-growth-analytics
-cp .env.example .env          # set GCP_PROJECT_ID and GOOGLE_APPLICATION_CREDENTIALS
-export GCP_PROJECT_ID=your-project-id
 export GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json
 ./setup.sh                    # venv, requirements, dbt profile, dbt deps
+# then set `project:` in ~/.dbt/profiles.yml to your own GCP project ID
 source .venv/bin/activate
 cd dbt && dbt build && cd ..  # models and tests
 pytest                        # unit tests for the stats and segmentation code (no BigQuery needed)
 jupyter lab analysis/
 ```
 
-On Windows, run the same steps in PowerShell with `.venv\Scripts\Activate.ps1` and `$env:GCP_PROJECT_ID="..."`.
+On Windows, run the same steps in PowerShell with `.venv\Scripts\Activate.ps1` and `$env:GOOGLE_APPLICATION_CREDENTIALS="..."`.
 
 The notebooks in `analysis/` are saved without outputs because they query BigQuery. The figures above come from running them against the public GA4 sample.
 
