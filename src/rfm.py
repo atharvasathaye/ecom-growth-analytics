@@ -1,7 +1,6 @@
 """RFM segmentation: Recency, Frequency, Monetary."""
 
 import pandas as pd
-import numpy as np
 from datetime import date
 from typing import Optional
 

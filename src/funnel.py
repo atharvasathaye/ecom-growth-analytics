@@ -1,7 +1,6 @@
 """Funnel and conversion analysis utilities."""
 
 import pandas as pd
-import numpy as np
 from scipy import stats
 from typing import Optional
 
