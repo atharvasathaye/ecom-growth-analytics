@@ -5,10 +5,12 @@ on:
     branches: [master, develop]
     paths:
       - 'dbt/**'
+      - '.github/workflows/ci.yml'
   pull_request:
     branches: [master]
     paths:
       - 'dbt/**'
+      - '.github/workflows/ci.yml'
 
 permissions:
   contents: read
@@ -17,25 +19,38 @@ jobs:
   dbt-test:
     name: dbt compile and test
     runs-on: ubuntu-latest
+    # The warehouse steps need the GCP_SA_KEY repo secret. Without it (forks,
+    # or before the secret is added) they are skipped; tests.yml still parses
+    # every model with no credentials.
+    env:
+      HAS_GCP_KEY: ${{ secrets.GCP_SA_KEY != '' }}
 
     steps:
+      - name: Note when the warehouse steps are skipped
+        if: env.HAS_GCP_KEY != 'true'
+        run: echo "::notice::GCP_SA_KEY is not set, so dbt compile and test against BigQuery are skipped."
+
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Python
+        if: env.HAS_GCP_KEY == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install dbt
+        if: env.HAS_GCP_KEY == 'true'
         run: pip install dbt-bigquery==1.8.2
 
       - name: Authenticate to GCP
+        if: env.HAS_GCP_KEY == 'true'
         uses: google-github-actions/auth@v2
         with:
           credentials_json: '${{ secrets.GCP_SA_KEY }}'
 
       - name: Set up dbt profiles
+        if: env.HAS_GCP_KEY == 'true'
         run: |
           mkdir -p ~/.dbt
           cat > ~/.dbt/profiles.yml << 'EOF'
@@ -54,13 +69,16 @@ jobs:
           EOF
 
       - name: dbt deps
+        if: env.HAS_GCP_KEY == 'true'
         working-directory: dbt
         run: dbt deps
 
       - name: dbt compile
+        if: env.HAS_GCP_KEY == 'true'
         working-directory: dbt
         run: dbt compile
 
       - name: dbt test (source freshness + schema tests)
+        if: env.HAS_GCP_KEY == 'true'
         working-directory: dbt
         run: dbt test --select staging

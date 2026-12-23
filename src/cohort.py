@@ -1,8 +1,6 @@
 """Cohort analysis and retention curve computation."""
 
 import pandas as pd
-import numpy as np
-from typing import Optional
 
 
 def build_cohort_retention(orders: pd.DataFrame,
