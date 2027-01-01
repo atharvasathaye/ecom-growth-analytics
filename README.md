@@ -47,7 +47,7 @@ Staging flattens GA4's nested event parameters, intermediate models rebuild sess
 |---|---|---|
 | Source | BigQuery public GA4 sample | Raw nested event data |
 | Transform | dbt Core | Staging flattens event parameters, intermediate builds sessions and funnel steps, marts hold the star schema (`fct_events`, `fct_sessions`, `fct_orders`, `dim_users`, `dim_products`, `dim_date`) |
-| Tests | dbt | 37 tests for uniqueness, nulls and business rules |
+| Tests | dbt | 43 tests: 42 generic (uniqueness, nulls, accepted values, relationships) and one singular test that every purchase session has an add_to_cart |
 | Analysis | Python (pandas, statsmodels, scikit-learn, SHAP) | Funnel, cohort retention, RFM, significance tests, DiD, repeat-purchase model (`src/`, `analysis/`) |
 | Reporting | Looker Studio | Five-page dashboard on the mart tables ([page by page](docs/dashboard.md)) |
 
